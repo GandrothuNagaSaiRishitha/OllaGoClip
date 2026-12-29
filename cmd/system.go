@@ -2,10 +2,8 @@ package cmd
 
 import (
 	"fmt"
-	"os"
 
-	"github.com/FalconTube/c3l/utils"
-	"github.com/pelletier/go-toml/v2"
+	"github.com/GandrothuNagaSaiRishitha/OllaGoClip/utils"
 )
 
 type SystemCmd struct {
@@ -33,75 +31,47 @@ func (c *SystemCmd) Run() error {
 	return nil
 }
 
-// --- Add prompt
-
 func (c *AddSystemCmd) Run() error {
+	if c.Short == "" || c.Long == "" {
+		return fmt.Errorf("system shorthand and text must both be non-empty")
+	}
 	systems, err := utils.GetPredefinedSystemsFromToml()
 	if err != nil {
 		return err
 	}
-
-	// Check map nil
 	if systems.Entries == nil {
 		systems.Entries = make(map[string]string)
 	}
-
-	// Only need to check, if not forcing override
 	if !c.Force {
-		check := systems.Entries[c.Short]
-		if check != "" {
-			return fmt.Errorf("prompt '%s' already exists. Use '--force' to override it", c.Short)
+		if _, exists := systems.Entries[c.Short]; exists {
+			return fmt.Errorf("system prompt '%s' already exists. Use '--force' to override it", c.Short)
 		}
 	}
 
-	// Add new one
 	systems.Entries[c.Short] = c.Long
-
-	err = updateConfigWithSystems(systems)
-	if err != nil {
-		return err
-	}
-	return nil
+	return updateConfigWithSystems(systems)
 }
-
-// --- prompt list
 
 func (c *ListSystemCmd) Run() error {
-	utils.Logger.Info("Predefined Prompts:\n")
-	prompts, err := utils.GetPredefinedSystemsFromToml()
+	systems, err := utils.GetPredefinedSystemsFromToml()
 	if err != nil {
 		return err
 	}
-	b, _ := toml.Marshal(prompts)
-	fmt.Println(string(b))
+	printEntries("Systems", systems.Entries)
 	return nil
 }
 
-// --- prompt remove
-
 func (c *RemoveSystemCmd) Run() error {
-	prompts, err := utils.GetPredefinedSystemsFromToml()
+	systems, err := utils.GetPredefinedSystemsFromToml()
 	if err != nil {
 		return err
 	}
-
-	// Check if exists, else return
-	check := prompts.Entries[c.Short]
-	if check == "" {
-		utils.Logger.Info("Prompt does not exist in config. Nothing to do...")
-		os.Exit(0)
+	if _, exists := systems.Entries[c.Short]; !exists {
+		return fmt.Errorf("system prompt '%s' does not exist", c.Short)
 	}
 
-	for k := range prompts.Entries {
-		if k == c.Short {
-			delete(prompts.Entries, k)
-		}
-	}
-	err = updateConfigWithSystems(prompts)
-	if err != nil {
-		return err
-	}
-	return nil
+	delete(systems.Entries, c.Short)
+	return updateConfigWithSystems(systems)
 }
 
 func updateConfigWithSystems(systems utils.Systems) error {
@@ -110,18 +80,5 @@ func updateConfigWithSystems(systems utils.Systems) error {
 		return err
 	}
 	currentConfig.Systems = systems
-	newConfig, err := toml.Marshal(currentConfig)
-	if err != nil {
-		return err
-	}
-
-	configPath, err := utils.GetConfigPath()
-	if err != nil {
-		return err
-	}
-	err = os.WriteFile(configPath, newConfig, 0644)
-	if err != nil {
-		return err
-	}
-	return nil
+	return utils.WriteConfig(currentConfig)
 }

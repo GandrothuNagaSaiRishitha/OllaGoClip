@@ -2,10 +2,9 @@ package cmd
 
 import (
 	"fmt"
-	"os"
+	"sort"
 
-	"github.com/FalconTube/c3l/utils"
-	"github.com/pelletier/go-toml/v2"
+	"github.com/GandrothuNagaSaiRishitha/OllaGoClip/utils"
 )
 
 type PromptCmd struct {
@@ -33,72 +32,47 @@ func (c *PromptCmd) Run() error {
 	return nil
 }
 
-// --- Add prompt
-
 func (c *AddPromptCmd) Run() error {
+	if c.Short == "" || c.Long == "" {
+		return fmt.Errorf("prompt shorthand and text must both be non-empty")
+	}
 	prompts, err := utils.GetPredefinedPromptsFromToml()
 	if err != nil {
 		return err
 	}
-	// Check map nil
 	if prompts.Entries == nil {
 		prompts.Entries = make(map[string]string)
 	}
-	// Only need to check, if not forcing override
 	if !c.Force {
-		check := prompts.Entries[c.Short]
-		if check != "" {
+		if _, exists := prompts.Entries[c.Short]; exists {
 			return fmt.Errorf("prompt '%s' already exists. Use '--force' to override it", c.Short)
 		}
 	}
 
-	// Add new one
 	prompts.Entries[c.Short] = c.Long
-	err = updateConfigWithPrompts(prompts)
-	if err != nil {
-		return err
-	}
-	return nil
+	return updateConfigWithPrompts(prompts)
 }
 
-// --- prompt list
-
 func (c *ListPromptCmd) Run() error {
-	utils.Logger.Info("Predefined Prompts:\n")
 	prompts, err := utils.GetPredefinedPromptsFromToml()
 	if err != nil {
 		return err
 	}
-	b, _ := toml.Marshal(prompts)
-	fmt.Println(string(b))
+	printEntries("Prompts", prompts.Entries)
 	return nil
 }
-
-// --- prompt remove
 
 func (c *RemovePromptCmd) Run() error {
 	prompts, err := utils.GetPredefinedPromptsFromToml()
 	if err != nil {
 		return err
 	}
-
-	// Check if exists, else return
-	check := prompts.Entries[c.Short]
-	if check == "" {
-		utils.Logger.Info("Prompt does not exist in config. Nothing to do...")
-		os.Exit(0)
+	if _, exists := prompts.Entries[c.Short]; !exists {
+		return fmt.Errorf("prompt '%s' does not exist", c.Short)
 	}
 
-	for k := range prompts.Entries {
-		if k == c.Short {
-			delete(prompts.Entries, k)
-		}
-	}
-	err = updateConfigWithPrompts(prompts)
-	if err != nil {
-		return err
-	}
-	return nil
+	delete(prompts.Entries, c.Short)
+	return updateConfigWithPrompts(prompts)
 }
 
 func updateConfigWithPrompts(prompts utils.Prompts) error {
@@ -107,15 +81,21 @@ func updateConfigWithPrompts(prompts utils.Prompts) error {
 		return err
 	}
 	currentConfig.Prompts = prompts
-	newConfig, _ := toml.Marshal(currentConfig)
+	return utils.WriteConfig(currentConfig)
+}
 
-	configPath, err := utils.GetConfigPath()
-	if err != nil {
-		return err
+func printEntries(title string, entries map[string]string) {
+	fmt.Printf("%s:\n", title)
+	keys := make([]string, 0, len(entries))
+	for key := range entries {
+		keys = append(keys, key)
 	}
-	err = os.WriteFile(configPath, newConfig, 0644)
-	if err != nil {
-		return err
+	sort.Strings(keys)
+	if len(keys) == 0 {
+		fmt.Println("  (none)")
+		return
 	}
-	return nil
+	for _, key := range keys {
+		fmt.Printf("  %s: %s\n", key, entries[key])
+	}
 }

@@ -4,8 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/GandrothuNagaSaiRishitha/OllaClip/utils"
-	"github.com/pelletier/go-toml/v2"
+	"github.com/GandrothuNagaSaiRishitha/OllaGoClip/utils"
 )
 
 type ConfigCmd struct {
@@ -21,55 +20,32 @@ type InitConfigCmd struct {
 type ListConfigCmd struct {
 }
 
-// --- Plain config command
-//do not do anything if user just types in cmd command(by mistake, probably)
-
 func (c *ConfigCmd) Run() error {
 	return nil
 }
-
-// --- config init command
-//if the user types in init command, then execute this function.
 
 func (c *InitConfigCmd) Run() error {
 	configPath, err := utils.GetConfigPath()
 	if err != nil {
 		return err
 	}
-	// If we are not forcing a write, check if file already exists(its ricky to force)
 	if !c.Force {
 		_, err = os.Stat(configPath)
-		if os.IsNotExist(err) {
-			utils.Logger.Infof("Config file does not exist yet, will create default one now...")
-		} else {
-			return fmt.Errorf("config already exists at %s", configPath)
+		switch {
+		case err == nil:
+			return fmt.Errorf("config already exists at %s (use --force to replace it)", configPath)
+		case !os.IsNotExist(err):
+			return fmt.Errorf("check config file %s: %w", configPath, err)
 		}
 	}
 
-	err = writeConfigToFile(configPath)
+	err = utils.WriteConfigToPath(configPath, utils.DefaultConfig())
 	if err != nil {
 		return err
 	}
-
+	utils.Logger.Infof("Created config at %s", configPath)
 	return nil
 }
-
-func writeConfigToFile(filename string) error {
-	defaultFlags := utils.Flags{Model: "qwen3:0.6b", OllamaHost: "127.0.0.1:11434"}
-	defaultPrompts := utils.Prompts{Entries: map[string]string{"example": "Using the '--expand' flag with the word 'example' as the prompt will expand into this string."}}
-	defaultConfig := utils.ConfigToml{Flags: defaultFlags, Prompts: defaultPrompts}
-	content, err := toml.Marshal(defaultConfig)
-	if err != nil {
-		return err
-	}
-	err = os.WriteFile(filename, content, 0644)
-	if err != nil {
-		return err
-	}
-	return nil
-}
-
-// --- config list command
 
 func (c *ListConfigCmd) Run() error {
 	configPath, err := utils.GetConfigPath()
@@ -78,10 +54,11 @@ func (c *ListConfigCmd) Run() error {
 	}
 	config, err := utils.ReadConfigAsBytes()
 	if err != nil {
-		return err
+		if os.IsNotExist(err) {
+			return fmt.Errorf("config does not exist at %s; run `ollagoclip config init` first", configPath)
+		}
+		return fmt.Errorf("read config %s: %w", configPath, err)
 	}
-	utils.Logger.Infof("Content of default file %s\n", configPath)
-
-	fmt.Println(string(config))
+	fmt.Printf("Config: %s\n%s", configPath, config)
 	return nil
 }

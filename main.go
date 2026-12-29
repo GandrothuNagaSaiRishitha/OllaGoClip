@@ -2,23 +2,25 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
+	"io"
 	"os"
-	"strings"
 
-	cmd "OllaGoClip/cmd"
-	"OllaGoClip/utils"
+	"github.com/GandrothuNagaSaiRishitha/OllaGoClip/cmd"
+	"github.com/GandrothuNagaSaiRishitha/OllaGoClip/utils"
 
-	"github.com/alecthomas/kong" //golang cmd line parser
+	"github.com/alecthomas/kong"
 	kongtoml "github.com/alecthomas/kong-toml"
 	"github.com/charmbracelet/log"
+	"github.com/pelletier/go-toml/v2"
 )
 
 type Cli struct {
 	Version VersionFlag `help:"Show version"`
 	Debug   DebugFlag   `help:"Enable debug info"`
 
-	// Do is executed when no sucommand is given
+	// Do is executed when no subcommand is given.
 	Do      cmd.DoCmd     `cmd:"" default:"withargs" help:"Send <prompt> and clipboard content to Ollama" aliases:"exec,ask,run"`
 	Config  cmd.ConfigCmd `cmd:"" help:"Interact with default config at $HOME/.OllaClip.toml"`
 	Prompts cmd.PromptCmd `cmd:"" help:"Interact with prompts"`
@@ -48,43 +50,51 @@ func (v DebugFlag) BeforeApply() error {
 }
 
 func main() {
-	// If no args given, print main help, instead of just crashing.
 	if len(os.Args) < 2 {
 		os.Args = append(os.Args, "--help")
 	}
 
-	desc := `
-	Takes the clipboard content + given prompt and sends it to Ollama.
-
-	If no subcommand is given, executes the 'do' command.
-	
-	Examples:
-		$ OllaClip "let's talk about the clipboard content" -p
-
-		$ OllaClip do "let's talk about the clipboard content" -p
-
-		$ OllaClip config list
-
-		$ OllaClip prompts add "let" "let's talk about the clipboard content"
-		`
-	comp := strings.ReplaceAll(desc, "\n\n", " \n")
-
-	// Load CLI
-	opt := kong.Configuration(kongtoml.Loader, []string{"~/.OllaClip.toml"}...)
-	ctx := kong.Parse(&cli,
-		kong.Name("OllaClip"),
-		kong.Description(comp),
-		kong.UsageOnError(),
-		kong.ConfigureHelp(kong.HelpOptions{Compact: true, NoExpandSubcommands: true, FlagsLast: true}),
-		opt,
-	)
-	_, err := kong.New(&cli, opt)
-	ctx.FatalIfErrorf(err)
-	// Run main command
-	err = ctx.Run() //assignes the task to respective handlers (routing basically)
+	configPath, err := utils.GetConfigPath()
 	if err != nil {
 		utils.Logger.Error(err)
 		os.Exit(1)
 	}
 
+	opt := kong.Configuration(cliConfigLoader, configPath)
+	parser, err := kong.New(&cli,
+		kong.Name("ollagoclip"),
+		kong.Description("Sends a prompt and clipboard content to a local Ollama instance."),
+		kong.UsageOnError(),
+		kong.ConfigureHelp(kong.HelpOptions{Compact: true, NoExpandSubcommands: true, FlagsLast: true}),
+		opt,
+	)
+	if err != nil {
+		utils.Logger.Error(err)
+		os.Exit(1)
+	}
+	ctx, err := parser.Parse(os.Args[1:])
+	parser.FatalIfErrorf(err)
+	err = ctx.Run()
+	parser.FatalIfErrorf(err)
+
+}
+
+func cliConfigLoader(r io.Reader) (kong.Resolver, error) {
+	var config map[string]any
+	if err := toml.NewDecoder(r).Decode(&config); err != nil {
+		return nil, err
+	}
+	delete(config, "prompts")
+	delete(config, "systems")
+	if host, ok := config["ollama_host"]; ok {
+		if _, hasKebabCase := config["ollama-host"]; !hasKebabCase {
+			config["ollama-host"] = host
+		}
+		delete(config, "ollama_host")
+	}
+	filtered, err := toml.Marshal(config)
+	if err != nil {
+		return nil, err
+	}
+	return kongtoml.Loader(bytes.NewReader(filtered))
 }
