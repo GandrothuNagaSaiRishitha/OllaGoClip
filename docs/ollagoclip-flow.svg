@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1050" viewBox="0 0 1600 1050" role="img" aria-labelledby="title desc">
+  <title id="title">OllaGoClip v0.1.0 request flow</title>
+  <desc id="desc">A flow diagram of the current OllaGoClip workflow from user command to clipboard text, TOML expansion, Ollama generation, response handling, and terminal or clipboard output.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#06111f"/>
+      <stop offset=".58" stop-color="#13243d"/>
+      <stop offset="1" stop-color="#21113b"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#60a5fa"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b5cf6"/>
+      <stop offset="1" stop-color="#ec4899"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#14b8a6"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#020617" flood-opacity=".55"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#67e8f9"/>
+    </marker>
+    <style>
+      text{font-family:Segoe UI,Inter,Arial,sans-serif}
+      .title{fill:#f8fafc;font-size:44px;font-weight:750}
+      .subtitle{fill:#94a3b8;font-size:20px}
+      .stepno{fill:#020617;font-size:20px;font-weight:800}
+      .step-title{fill:#f8fafc;font-size:24px;font-weight:700}
+      .step-text{fill:#cbd5e1;font-size:17px}
+      .small{fill:#94a3b8;font-size:16px}
+      .mono{font-family:Consolas,monospace;fill:#dbeafe;font-size:17px}
+    </style>
+  </defs>
+
+  <rect width="1600" height="1050" fill="url(#bg)"/>
+  <circle cx="1450" cy="120" r="250" fill="#7c3aed" opacity=".10"/>
+  <circle cx="90" cy="940" r="230" fill="#06b6d4" opacity=".10"/>
+
+  <text x="80" y="78" class="title">One-shot request flow</text>
+  <text x="82" y="118" class="subtitle">What happens when you run OllaGoClip v0.1.0</text>
+  <rect x="80" y="145" width="1440" height="5" rx="3" fill="url(#cyan)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="80" y="200" width="320" height="165" rx="26" fill="#122844" stroke="#334155" stroke-width="2"/>
+  </g>
+  <circle cx="125" cy="245" r="25" fill="url(#cyan)"/>
+  <text x="125" y="253" text-anchor="middle" class="stepno">1</text>
+  <text x="165" y="252" class="step-title">Copy text</text>
+  <text x="112" y="300" class="step-text">The user copies terminal text,</text>
+  <text x="112" y="328" class="step-text">logs, or another source to Windows</text>
+
+  <g filter="url(#shadow)">
+    <rect x="475" y="200" width="320" height="165" rx="26" fill="#122844" stroke="#334155" stroke-width="2"/>
+  </g>
+  <circle cx="520" cy="245" r="25" fill="url(#cyan)"/>
+  <text x="520" y="253" text-anchor="middle" class="stepno">2</text>
+  <text x="560" y="252" class="step-title">Run a command</text>
+  <text x="507" y="300" class="mono">ollagoclip.exe "&lt;prompt&gt;"</text>
+  <text x="507" y="328" class="step-text">Optional flags: --model, --replace</text>
+
+  <g filter="url(#shadow)">
+    <rect x="870" y="200" width="320" height="165" rx="26" fill="#122844" stroke="#334155" stroke-width="2"/>
+  </g>
+  <circle cx="915" cy="245" r="25" fill="url(#cyan)"/>
+  <text x="915" y="253" text-anchor="middle" class="stepno">3</text>
+  <text x="955" y="252" class="step-title">Read clipboard</text>
+  <text x="902" y="300" class="step-text">ReadAll() returns Windows text.</text>
+  <text x="902" y="328" class="step-text">Empty text returns a clear error.</text>
+
+  <g filter="url(#shadow)">
+    <rect x="1265" y="200" width="255" height="165" rx="26" fill="#122844" stroke="#334155" stroke-width="2"/>
+  </g>
+  <circle cx="1310" cy="245" r="25" fill="url(#violet)"/>
+  <text x="1310" y="253" text-anchor="middle" class="stepno">4</text>
+  <text x="1350" y="252" class="step-title">Expand</text>
+  <text x="1297" y="300" class="step-text">Optional shorthand lookup</text>
+  <text x="1297" y="328" class="step-text">from .OllaClip.toml</text>
+
+  <path d="M400 282 H475" fill="none" stroke="#67e8f9" stroke-width="5" marker-end="url(#arrow)"/>
+  <path d="M795 282 H870" fill="none" stroke="#67e8f9" stroke-width="5" marker-end="url(#arrow)"/>
+  <path d="M1190 282 H1265" fill="none" stroke="#67e8f9" stroke-width="5" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="80" y="470" width="320" height="185" rx="26" fill="#122844" stroke="#334155" stroke-width="2"/>
+  </g>
+  <circle cx="125" cy="515" r="25" fill="url(#violet)"/>
+  <text x="125" y="523" text-anchor="middle" class="stepno">5</text>
+  <text x="165" y="522" class="step-title">Build request</text>
+  <text x="112" y="570" class="step-text">Prompt + clipboard content</text>
+  <text x="112" y="598" class="step-text">System prompt + model + thinking</text>
+  <text x="112" y="626" class="small">Request assembled in cmd/do.go</text>
+
+  <g filter="url(#shadow)">
+    <rect x="475" y="470" width="320" height="185" rx="26" fill="#122844" stroke="#334155" stroke-width="2"/>
+  </g>
+  <circle cx="520" cy="515" r="25" fill="url(#mint)"/>
+  <text x="520" y="523" text-anchor="middle" class="stepno">6</text>
+  <text x="560" y="522" class="step-title">Call Ollama</text>
+  <text x="507" y="570" class="step-text">POST /api/generate</text>
+  <text x="507" y="598" class="step-text">Local or configured Ollama host</text>
+  <text x="507" y="626" class="small">Connection/model failures are surfaced</text>
+
+  <g filter="url(#shadow)">
+    <rect x="870" y="470" width="320" height="185" rx="26" fill="#122844" stroke="#334155" stroke-width="2"/>
+  </g>
+  <circle cx="915" cy="515" r="25" fill="url(#mint)"/>
+  <text x="915" y="523" text-anchor="middle" class="stepno">7</text>
+  <text x="955" y="522" class="step-title">Generate response</text>
+  <text x="902" y="570" class="step-text">Ollama produces model text.</text>
+  <text x="902" y="598" class="step-text">Think tags are trimmed.</text>
+  <text x="902" y="626" class="small">No response is reported as an error</text>
+
+  <g filter="url(#shadow)">
+    <rect x="1265" y="470" width="255" height="185" rx="26" fill="#122844" stroke="#334155" stroke-width="2"/>
+  </g>
+  <circle cx="1310" cy="515" r="25" fill="url(#cyan)"/>
+  <text x="1310" y="523" text-anchor="middle" class="stepno">8</text>
+  <text x="1350" y="522" class="step-title">Respond</text>
+  <text x="1297" y="570" class="step-text">Print unless --silent</text>
+  <text x="1297" y="598" class="step-text">Replace if --replace</text>
+  <text x="1297" y="626" class="step-text">Notify if --notify</text>
+
+  <path d="M1392 365 V430 H240 V470" fill="none" stroke="#67e8f9" stroke-width="5" marker-end="url(#arrow)"/>
+  <path d="M400 562 H475" fill="none" stroke="#67e8f9" stroke-width="5" marker-end="url(#arrow)"/>
+  <path d="M795 562 H870" fill="none" stroke="#67e8f9" stroke-width="5" marker-end="url(#arrow)"/>
+  <path d="M1190 562 H1265" fill="none" stroke="#67e8f9" stroke-width="5" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="80" y="755" width="1440" height="185" rx="30" fill="#0b1930" stroke="#334155" stroke-width="2"/>
+  </g>
+  <text x="112" y="805" class="step-title">Current scope vs. planned interaction</text>
+  <rect x="112" y="840" width="620" height="70" rx="18" fill="#082f49" stroke="#22d3ee" stroke-width="2"/>
+  <text x="132" y="870" class="tag">AVAILABLE NOW</text>
+  <text x="132" y="896" class="step-text">Explicit PowerShell command → clipboard → Ollama → output action</text>
+  <rect x="780" y="840" width="708" height="70" rx="18" fill="#2e1b47" stroke="#a78bfa" stroke-width="2"/>
+  <text x="800" y="870" class="tag">NOT INCLUDED IN v0.1.0</text>
+  <text x="800" y="896" class="step-text">Terminal selection capture • right-click menu • hotkey • tray app • daemon</text>
+
+  <text x="80" y="1000" class="small">Flow reflects the code in main.go, cmd/do.go, utils/ollama_client.go, utils/toml.go, and the Windows clipboard integration.</text>
+</svg>

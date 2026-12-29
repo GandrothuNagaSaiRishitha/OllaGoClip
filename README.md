@@ -7,6 +7,21 @@ to the clipboard, or both.
 
 > **Initial CLI release: v0.1.0**
 
+## Project at a glance
+
+<p align="center">
+  <img src="docs/ollagoclip-architecture.svg" alt="OllaGoClip v0.1.0 architecture diagram" width="100%">
+</p>
+
+The architecture above shows the current v0.1.0 boundary: an explicit CLI
+invocation reads clipboard text, applies optional TOML configuration, calls
+Ollama, and prints or writes the response. It does not yet provide terminal
+selection capture or a right-click integration.
+
+<p align="center">
+  <img src="docs/ollagoclip-flow.svg" alt="OllaGoClip v0.1.0 request flow diagram" width="100%">
+</p>
+
 ## Release scope
 
 This release provides the working clipboard-to-Ollama CLI workflow:

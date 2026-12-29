@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">OllaGoClip v0.1.0 architecture</title>
+  <desc id="desc">A current-state architecture diagram showing the PowerShell or terminal invoking the Go CLI, local TOML configuration, clipboard and desktop actions, and Ollama API requests.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset="0.55" stop-color="#10263f"/>
+      <stop offset="1" stop-color="#190f2f"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#142a46"/>
+      <stop offset="1" stop-color="#1b2141"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="0.48" stop-color="#60a5fa"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#10b981"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#020617" flood-opacity=".55"/>
+    </filter>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#67e8f9"/>
+    </marker>
+    <style>
+      text{font-family:Segoe UI,Inter,Arial,sans-serif}
+      .title{fill:#f8fafc;font-size:44px;font-weight:750;letter-spacing:-1px}
+      .subtitle{fill:#94a3b8;font-size:20px}
+      .card-title{fill:#f8fafc;font-size:27px;font-weight:700}
+      .card-text{fill:#cbd5e1;font-size:18px}
+      .small{fill:#94a3b8;font-size:16px}
+      .tag{fill:#dbeafe;font-size:15px;font-weight:700}
+      .mono{font-family:Consolas,monospace;fill:#dbeafe;font-size:18px}
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <circle cx="1450" cy="95" r="230" fill="#7c3aed" opacity=".10"/>
+  <circle cx="105" cy="820" r="220" fill="#06b6d4" opacity=".10"/>
+
+  <text x="80" y="78" class="title">OllaGoClip v0.1.0</text>
+  <text x="82" y="118" class="subtitle">Current architecture • explicit one-shot CLI workflow</text>
+  <rect x="80" y="145" width="1440" height="5" rx="3" fill="url(#accent)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="80" y="210" width="320" height="245" rx="28" fill="url(#panel)" stroke="#334155" stroke-width="2"/>
+  </g>
+  <circle cx="130" cy="258" r="24" fill="#38bdf8" opacity=".18"/>
+  <text x="130" y="266" text-anchor="middle" fill="#38bdf8" font-size="23" font-weight="800">&gt;_</text>
+  <text x="170" y="267" class="card-title">Terminal / PowerShell</text>
+  <text x="112" y="315" class="card-text">User runs a command:</text>
+  <rect x="112" y="340" width="256" height="78" rx="14" fill="#07111f" stroke="#334155"/>
+  <text x="130" y="372" class="mono">ollagoclip.exe</text>
+  <text x="130" y="398" class="mono" fill="#67e8f9">"Summarize..." --replace</text>
+  <text x="112" y="430" class="small">No selection capture or right-click UI yet</text>
+
+  <g filter="url(#shadow)">
+    <rect x="475" y="210" width="390" height="245" rx="28" fill="url(#panel)" stroke="#334155" stroke-width="2"/>
+  </g>
+  <text x="510" y="267" class="card-title">Go CLI Core</text>
+  <text x="510" y="314" class="card-text">main.go + Kong command routing</text>
+  <rect x="510" y="340" width="320" height="42" rx="12" fill="#0f172a"/>
+  <text x="528" y="368" class="tag">do • config • prompts • systems</text>
+  <rect x="510" y="394" width="320" height="42" rx="12" fill="#0f172a"/>
+  <text x="528" y="422" class="tag">expand • silent • replace • notify</text>
+
+  <g filter="url(#shadow)">
+    <rect x="940" y="210" width="270" height="245" rx="28" fill="url(#panel)" stroke="#334155" stroke-width="2"/>
+  </g>
+  <text x="975" y="267" class="card-title">Local Config</text>
+  <text x="975" y="314" class="card-text">$HOME/.OllaClip.toml</text>
+  <rect x="975" y="340" width="200" height="42" rx="12" fill="#0f172a"/>
+  <text x="993" y="368" class="tag">model + Ollama host</text>
+  <rect x="975" y="394" width="200" height="42" rx="12" fill="#0f172a"/>
+  <text x="993" y="422" class="tag">prompts + systems</text>
+
+  <g filter="url(#shadow)">
+    <rect x="1285" y="210" width="235" height="245" rx="28" fill="url(#panel)" stroke="#334155" stroke-width="2"/>
+  </g>
+  <text x="1320" y="267" class="card-title">Clipboard</text>
+  <text x="1320" y="314" class="card-text">Windows text</text>
+  <rect x="1320" y="340" width="165" height="42" rx="12" fill="#0f172a"/>
+  <text x="1338" y="368" class="tag">read source</text>
+  <rect x="1320" y="394" width="165" height="42" rx="12" fill="#0f172a"/>
+  <text x="1338" y="422" class="tag">write response</text>
+
+  <path d="M400 332 H475" fill="none" stroke="#67e8f9" stroke-width="5" marker-end="url(#arrow)"/>
+  <path d="M865 332 H940" fill="none" stroke="#67e8f9" stroke-width="5" stroke-dasharray="12 10" marker-end="url(#arrow)"/>
+  <path d="M1210 332 H1285" fill="none" stroke="#67e8f9" stroke-width="5" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="475" y="535" width="390" height="205" rx="28" fill="url(#panel)" stroke="#334155" stroke-width="2"/>
+  </g>
+  <text x="510" y="592" class="card-title">Ollama API</text>
+  <text x="510" y="639" class="card-text">api.Generate request</text>
+  <rect x="510" y="665" width="320" height="42" rx="12" fill="#0f172a"/>
+  <text x="528" y="693" class="tag">model • prompt • system • think</text>
+
+  <g filter="url(#shadow)">
+    <rect x="940" y="535" width="270" height="205" rx="28" fill="url(#panel)" stroke="#334155" stroke-width="2"/>
+  </g>
+  <text x="975" y="592" class="card-title">Response Actions</text>
+  <rect x="975" y="632" width="200" height="36" rx="10" fill="#0f172a"/>
+  <text x="993" y="656" class="tag">stdout</text>
+  <rect x="975" y="680" width="200" height="36" rx="10" fill="#0f172a"/>
+  <text x="993" y="704" class="tag">clipboard replacement</text>
+
+  <g filter="url(#shadow)">
+    <rect x="1285" y="535" width="235" height="205" rx="28" fill="url(#panel)" stroke="#334155" stroke-width="2"/>
+  </g>
+  <text x="1320" y="592" class="card-title">Optional</text>
+  <rect x="1320" y="632" width="165" height="36" rx="10" fill="#0f172a"/>
+  <text x="1338" y="656" class="tag">desktop notify</text>
+  <rect x="1320" y="680" width="165" height="36" rx="10" fill="#0f172a"/>
+  <text x="1338" y="704" class="tag">debug logging</text>
+
+  <path d="M670 455 V535" fill="none" stroke="#67e8f9" stroke-width="5" marker-end="url(#arrow)"/>
+  <path d="M865 637 H940" fill="none" stroke="#67e8f9" stroke-width="5" marker-end="url(#arrow)"/>
+  <path d="M1210 637 H1285" fill="none" stroke="#67e8f9" stroke-width="5" marker-end="url(#arrow)"/>
+
+  <text x="80" y="815" class="small">Solid arrows: primary data flow • Dashed arrow: configuration lookup • Local Ollama API at 127.0.0.1:11434 by default</text>
+  <rect x="80" y="840" width="1440" height="3" rx="2" fill="url(#accent)" opacity=".65"/>
+</svg>
