@@ -208,7 +208,7 @@ by using `127.0.0.1:11434` or otherwise trust and secure any remote Ollama host.
 Review copied text before sending it, and do not send secrets or confidential
 code to an untrusted remote endpoint.
 
-## Known limitations
+## Future Advancements proposed for next version
 
 - This v0.1.0 CLI is invoked explicitly from a terminal or PowerShell.
 - It does not detect terminal selections or add a right-click menu.
@@ -217,7 +217,7 @@ code to an untrusted remote endpoint.
   corresponding features.
 - Model quality and generation repetition are Ollama/model behavior, not
   guarantees made by OllaGoClip.
-
+  All these limitations will be addressed to to best of my level in further versions.
 ## License
 
 Add a license file before distributing or publishing reusable releases.
